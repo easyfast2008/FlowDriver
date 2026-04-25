@@ -1,8 +1,8 @@
 # Flow Driver 🌊
 
-**Flow Driver** is a covert transport system designed to tunnel network traffic (SOCKS5) through common cloud storage platforms like Google Drive. It allows for reliable communication in restrictive environments by leveraging legitimate API traffic.
+**Flow Driver** is a covert transport system designed to tunnel network traffic (SOCKS5 & HTTP/HTTPS) through common cloud storage platforms like Google Drive. It allows for reliable communication in restrictive environments by leveraging legitimate API traffic.
 
-**Flow Driver** یک سیستم انتقال پنهان (Covert Transport) است که برای تونل کردن ترافیک شبکه (SOCKS5) از طریق پلتفرم‌های ذخیره‌سازی ابری رایج مانند گوگل درایو طراحی شده است. این ابزار با بهره‌گیری از ترافیک قانونی API، امکان ارتباط مطمئن در محیط‌های محدود شده را فراهم می‌کند.
+**Flow Driver** یک سیستم انتقال پنهان (Covert Transport) است که برای تونل کردن ترافیک شبکه (SOCKS5 و HTTP/HTTPS) از طریق پلتفرم‌های ذخیره‌سازی ابری رایج مانند گوگل درایو طراحی شده است. این ابزار با بهره‌گیری از ترافیک قانونی API، امکان ارتباط مطمئن در محیط‌های محدود شده را فراهم می‌کند.
 
 ---
 
@@ -18,13 +18,43 @@
 
 ### English
 Flow Driver works by treating a cloud storage folder as a data queue:
-1.  **Client**: Captures local SOCKS5 requests and bundles them into a compact **Binary Protocol**. These binary "packets" are uploaded to a specific Google Drive folder.
+1.  **Client**: Captures local SOCKS5 and HTTP/HTTPS proxy requests and bundles them into a compact **Binary Protocol**. These binary "packets" are uploaded to a specific Google Drive folder.
 2.  **Server**: Continuously polls the Drive folder. When it finds a request from a client, it downloads it, opens a real TCP connection to the destination, and sends back the result as a response file.
 
 ### فارسی
 نحوه عملکرد این ابزار به این صورت است که از یک پوشه در فضای ابری به عنوان صف داده‌ها استفاده می‌کند:
-1.  **کلاینت**: درخواست‌های SOCKS5 محلی را دریافت کرده و آن‌ها را در قالب یک **پروتکل باینری** فشرده بسته‌بندی می‌کند. این بسته‌ها در یک پوشه خاص در گوگل درایو آپلود می‌شوند.
+1.  **کلاینت**: درخواست‌های SOCKS5 و HTTP/HTTPS پراکسی محلی را دریافت کرده و آن‌ها را در قالب یک **پروتکل باینری** فشرده بسته‌بندی می‌کند. این بسته‌ها در یک پوشه خاص در گوگل درایو آپلود می‌شوند.
 2.  **سرور**: به طور مداوم پوشه درایو را بررسی می‌کند. با یافتن درخواست جدید، آن را دانلود کرده، اتصال TCP واقعی را برقرار می‌کند و نتیجه را در قالب فایل‌های پاسخ به درایو بازمی‌گرداند.
+
+---
+
+## GUI Application / اپلیکیشن گرافیکی
+
+Flow Driver includes a **cross-platform GUI application** that provides a user-friendly interface for both client and server modes.
+
+Flow Driver شامل یک **اپلیکیشن گرافیکی** برای ویندوز، مک و لینوکس است که رابط کاربری ساده‌ای برای حالت‌های کلاینت و سرور فراهم می‌کند.
+
+### Features / ویژگی‌ها
+- **Mode Selection**: Switch between Client and Server modes with one click
+- **Full Configuration**: All settings accessible through the UI (proxy addresses, storage type, transport/DPI evasion, credentials path)
+- **HTTP/HTTPS Proxy**: Built-in HTTP CONNECT proxy alongside SOCKS5
+- **Auto-Save**: Configuration is automatically saved next to the executable
+- **Live Logs**: Real-time log viewer in the application
+- **Browse for Credentials**: File picker for selecting your Google `credentials.json`
+
+### Build & Run GUI / ساخت و اجرای اپلیکیشن
+```bash
+# Linux (requires: sudo apt-get install libgl1-mesa-dev xorg-dev)
+go build -o bin/flow-driver-gui ./cmd/gui
+
+# Windows
+go build -o bin/flow-driver-gui.exe ./cmd/gui
+
+# macOS
+go build -o bin/flow-driver-gui ./cmd/gui
+```
+
+Run the GUI, configure your settings, and click **Start**. Config files are saved to the same directory as the executable.
 
 ---
 
@@ -34,6 +64,7 @@ Flow Driver works by treating a cloud storage folder as a data queue:
 - **Go** (1.25 or higher)
 - **Google Drive API Credentials**: You need a `credentials.json` (OAuth2) file.
 - **Shared Folder (Auto)**: If you leave `google_folder_id` empty, the tool will automatically create a folder named **"Flow-Data"** and save its ID to your config!
+- **GUI only**: On Linux, install `libgl1-mesa-dev` and `xorg-dev` for the graphical interface.
 
 ### 1. Obtain Credentials / دریافت فایل اعتبارنامه
 To get your `credentials.json`, follow the instructions on the [Google Drive API Go Quickstart](https://developers.google.com/workspace/drive/api/quickstart/go) or follow these steps:
@@ -56,21 +87,26 @@ To get your `credentials.json`, follow the instructions on the [Google Drive API
 
 ### 2. Build Binaries / ساخت فایل‌های اجرایی
 ```bash
+# CLI binaries
 go build -o bin/client ./cmd/client
 go build -o bin/server ./cmd/server
+
+# GUI application (requires CGO; see prerequisites above)
+go build -o bin/flow-driver-gui ./cmd/gui
 ```
 
-### 2. Configuration / پیکربندی
+### 3. Configuration / پیکربندی
 
-Create your `config.json` based on the provided examples:
+Create your config files based on the provided examples:
 
 **Client Side (`client_config.json`):**
 ```json
 {
   "listen_addr": "127.0.0.1:1080",
+  "http_listen_addr": "127.0.0.1:8080",
   "storage_type": "google",
   "google_folder_id": "YOUR_FOLDER_ID",
-  "refresh_rate_ms": 100,
+  "refresh_rate_ms": 200,
   "flush_rate_ms": 300,
   "transport": {
     "TargetIP": "216.239.38.120:443",
@@ -79,6 +115,28 @@ Create your `config.json` based on the provided examples:
   }
 }
 ```
+
+**Server Side (`server_config.json`):**
+```json
+{
+  "storage_type": "google",
+  "google_folder_id": "YOUR_FOLDER_ID",
+  "refresh_rate_ms": 100,
+  "flush_rate_ms": 300
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `listen_addr` | SOCKS5 proxy listen address (client only) |
+| `http_listen_addr` | HTTP/HTTPS proxy listen address (client only) |
+| `storage_type` | `"google"` or `"local"` |
+| `google_folder_id` | Google Drive folder ID (leave empty for auto-creation) |
+| `local_dir` | Local filesystem path (when `storage_type` is `"local"`) |
+| `refresh_rate_ms` | Polling interval for incoming data (ms) |
+| `flush_rate_ms` | Batching interval for outgoing data (ms) |
+| `transport` | DPI evasion settings (TargetIP, SNI, HostHeader) |
+
 ---
 
 ## Performance & Quotas / عملکرد و سهمیه‌ها
@@ -95,17 +153,9 @@ Create your `config.json` based on the provided examples:
 - برای جلوگیری از محدود شدن یا قطع شدن اتصال، توصیه می‌شود این مقادیر همیشه بالای **100ms** باشند.
 - برای استفاده‌های سنگین یا زمانی که چندین کاربر به صورت هم‌زمان متصل هستند، بهتر است این مقادیر را روی **200ms یا بالاتر** تنظیم کنید.
 
-**Server Side (`server_config.json`):**
-```json
-{
-  "storage_type": "google",
-  "google_folder_id": "YOUR_FOLDER_ID",
-  "refresh_rate_ms": 100,
-  "flush_rate_ms": 300
-}
-```
+---
 
-### 3. Run / اجرا
+### 4. Run / اجرا
 
 **Server:**
 ```bash
@@ -115,6 +165,33 @@ Create your `config.json` based on the provided examples:
 **Client:**
 ```bash
 ./bin/client -c client_config.json -gc credentials.json
+```
+
+**GUI (no command-line flags needed):**
+```bash
+./bin/flow-driver-gui
+```
+
+---
+
+## Proxy Usage / استفاده از پراکسی
+
+### SOCKS5
+Configure your browser or application to use a SOCKS5 proxy at `127.0.0.1:1080` (or your configured `listen_addr`).
+
+```bash
+curl -x socks5h://127.0.0.1:1080 http://ifconfig.me
+```
+
+### HTTP/HTTPS Proxy
+Configure your browser or application to use an HTTP proxy at `127.0.0.1:8080` (or your configured `http_listen_addr`). This supports both HTTP forwarding and HTTPS tunneling via the CONNECT method.
+
+```bash
+# HTTP
+curl -x http://127.0.0.1:8080 http://ifconfig.me
+
+# HTTPS
+curl -x http://127.0.0.1:8080 https://ifconfig.me
 ```
 
 ---
