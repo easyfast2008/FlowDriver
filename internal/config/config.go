@@ -13,6 +13,9 @@ type AppConfig struct {
 	// ListenAddr is the SOCKS5 listening address for the client. E.g., "127.0.0.1:1080"
 	ListenAddr string `json:"listen_addr,omitempty"`
 
+	// HTTPListenAddr is the HTTP/HTTPS proxy listening address. E.g., "127.0.0.1:8080"
+	HTTPListenAddr string `json:"http_listen_addr,omitempty"`
+
 	// ClientID identifies this client node to allow multi-tenant folder sharing.
 	ClientID string `json:"client_id,omitempty"`
 
